@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Agent Workspace</title>
+    <style>
+      :root {
+        --bg: #ece7de;
+        --bg-deep: #e2dbcf;
+        --panel: rgba(255, 251, 245, 0.84);
+        --panel-strong: rgba(255, 253, 249, 0.96);
+        --panel-soft: rgba(255, 255, 255, 0.55);
+        --line: rgba(37, 48, 42, 0.09);
+        --line-strong: rgba(20, 32, 27, 0.14);
+        --ink: #18201c;
+        --muted: #66756d;
+        --muted-2: #809086;
+        --brand: #116466;
+        --brand-strong: #0b4d4f;
+        --accent: #bc6a1b;
+        --accent-soft: rgba(188, 106, 27, 0.14);
+        --success-soft: rgba(17, 100, 102, 0.12);
+        --danger: #a81f56;
+        --danger-soft: rgba(168, 31, 86, 0.1);
+        --shadow-lg: 0 30px 80px rgba(34, 45, 40, 0.16);
+        --shadow-md: 0 18px 40px rgba(35, 46, 40, 0.1);
+        --radius-xl: 30px;
+        --radius-lg: 22px;
+        --radius-md: 18px;
+        --radius-sm: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: auto;
+        font-family: "Aptos", "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 16%, rgba(188, 106, 27, 0.2), transparent 24rem),
+          radial-gradient(circle at 88% 12%, rgba(17, 100, 102, 0.18), transparent 22rem),
+          radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.42), transparent 30rem),
+          linear-gradient(180deg, #f7f1e8 0%, var(--bg) 52%, var(--bg-deep) 100%);
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: auto;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      body::before {
+        top: -120px;
+        left: -60px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+        filter: blur(10px);
+      }
+
+      body::after {
+        right: -140px;
+        bottom: -120px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(17, 100, 102, 0.18) 0%, rgba(17, 100, 102, 0) 72%);
+        filter: blur(12px);
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        width: min(1680px, calc(100% - 40px));
+        margin: 20px auto;
+        display: grid;
+        grid-template-columns: minmax(420px, 500px) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .shell {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        backdrop-filter: blur(16px);
+        overflow: hidden;
+      }
+
+      .sidebar {
+        min-height: calc(100vh - 40px);
+        padding: 20px;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 20px;
+        border-radius: 26px;
+        background:
+          linear-gradient(140deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 248, 238, 0.72) 100%);
+        border: 1px solid rgba(31, 44, 37, 0.08);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -44px;
+        top: -54px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(17, 100, 102, 0.16) 0%, rgba(17, 100, 102, 0) 72%);
+      }
+
+      .badge-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-radius: 999px;
+        color: var(--brand);
+        background: rgba(17, 100, 102, 0.1);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2bb7a8 0%, var(--brand-strong) 100%);
+        box-shadow: 0 0 0 6px rgba(17, 100, 102, 0.08);
+      }
+
+      .hero-tag {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: #8b4d12;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 18px 0 8px;
+        font-family: Georgia, "Times New Roman", "Songti SC", serif;
+        font-size: 38px;
+        line-height: 0.96;
+        letter-spacing: -0.05em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 34ch;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .hero-stats {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .hero-stats .stat:last-child {
+        grid-column: span 2;
+      }
+
+      .stat {
+        padding: 12px 12px 10px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.56);
+        border: 1px solid rgba(28, 39, 34, 0.06);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted-2);
+        font-size: 11px;
+      }
+
+      .section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 24px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.38) 100%);
+        border: 1px solid rgba(30, 43, 36, 0.08);
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .helper {
+        color: var(--muted-2);
+        font-size: 12px;
+      }
+
+      .conversation-list,
+      .selected-files {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+        min-width: 0;
+      }
+
+      .conversation-list {
+        max-height: 360px;
+        padding-right: 2px;
+      }
+
+      .conversation-item {
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 20px;
+        padding: 14px 14px 13px;
+        text-align: left;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 10px 22px rgba(38, 48, 43, 0.04);
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .conversation-item:hover {
+        transform: translateY(-1px);
+        border-color: rgba(17, 100, 102, 0.16);
+      }
+
+      .conversation-item.active {
+        border-color: rgba(17, 100, 102, 0.28);
+        background: linear-gradient(180deg, rgba(17, 100, 102, 0.12) 0%, rgba(255, 255, 255, 0.86) 100%);
+      }
+
+      .conversation-item strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.4;
+      }
+
+      .conversation-item span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(30, 42, 36, 0.1);
+        border-radius: 18px;
+        background: var(--panel-strong);
+        color: var(--ink);
+        padding: 14px 15px;
+        outline: none;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #8b998f;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(17, 100, 102, 0.28);
+        box-shadow: 0 0 0 4px rgba(17, 100, 102, 0.08);
+        transform: translateY(-1px);
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        border-radius: 18px;
+        padding: 13px 15px;
+        cursor: pointer;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand) 0%, #114f63 100%);
+        box-shadow: 0 16px 30px rgba(17, 100, 102, 0.18);
+      }
+
+      .btn-secondary {
+        color: var(--brand-strong);
+        background: rgba(17, 100, 102, 0.1);
+      }
+
+      .btn-accent {
+        color: #8c4d12;
+        background: rgba(188, 106, 27, 0.13);
+      }
+
+      .btn-ghost {
+        color: var(--muted);
+        background: rgba(31, 43, 37, 0.05);
+      }
+
+      .selected-files {
+        max-height: 220px;
+        padding-right: 2px;
+      }
+
+      .file-pill {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 16px;
+        background: rgba(17, 100, 102, 0.07);
+        color: #17433c;
+        font-size: 12px;
+      }
+
+      .file-pill.image {
+        align-items: flex-start;
+      }
+
+      .file-pill-main {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .file-thumb {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 56px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid rgba(30, 42, 36, 0.08);
+        background: rgba(255, 255, 255, 0.94);
+      }
+
+      .file-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .file-kind {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .file-pill span {
+        overflow: visible;
+        text-overflow: initial;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.45;
+      }
+
+      .file-pill button {
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 8px;
+        cursor: pointer;
+        color: var(--danger);
+        background: var(--danger-soft);
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .main {
+        min-height: calc(100vh - 40px);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding: 22px;
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 4px 4px 16px;
+      }
+
+      .topbar-copy h2 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", "Songti SC", serif;
+        font-size: 28px;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+
+      .topbar-copy p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .status-card {
+        min-width: 220px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.66);
+        border: 1px solid rgba(27, 38, 33, 0.08);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      }
+
+      .status-label {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .status {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .chat-frame {
+        position: relative;
+        overflow: hidden;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 28px;
+        border: 1px solid rgba(29, 41, 35, 0.08);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 252, 246, 0.88) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+
+      .chat-frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 20% 0%, rgba(17, 100, 102, 0.06), transparent 20rem),
+          radial-gradient(circle at 100% 20%, rgba(188, 106, 27, 0.05), transparent 18rem);
+        pointer-events: none;
+      }
+
+      .chat {
+        position: relative;
+        z-index: 1;
+        overflow: auto;
+        height: 100%;
+        min-height: 0;
+        max-height: calc(100vh - 290px);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .message {
+        max-width: min(880px, 92%);
+        padding: 16px 18px 15px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        line-height: 1.72;
+        white-space: pre-wrap;
+        box-shadow: var(--shadow-md);
+        animation: rise 0.22s ease;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        color: white;
+        background: linear-gradient(135deg, #153a34 0%, #116466 100%);
+        border-color: rgba(255, 255, 255, 0.14);
+        border-bottom-right-radius: 8px;
+      }
+
+      .message.assistant {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.92);
+        border-bottom-left-radius: 8px;
+      }
+
+      .message.error {
+        align-self: center;
+        color: var(--danger);
+        background: rgba(190, 24, 93, 0.08);
+        border-color: rgba(190, 24, 93, 0.16);
+      }
+
+      .message.streaming {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .message.streaming::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.24) 38%, transparent 72%);
+        transform: translateX(-100%);
+        animation: shimmer 1.8s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .stream-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .stream-status.hidden {
+        display: none;
+      }
+
+      .stream-dots {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .stream-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.28;
+        animation: blink 1s infinite ease-in-out;
+      }
+
+      .stream-dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .stream-dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .meta span {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(20, 43, 37, 0.08);
+        font-size: 11px;
+      }
+
+      .message-attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .message-attachment-image {
+        width: min(260px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .message.assistant .message-attachment-image,
+      .message.error .message-attachment-image {
+        background: rgba(20, 43, 37, 0.05);
+      }
+
+      .message-attachment-image img {
+        width: 100%;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 1px solid rgba(28, 40, 34, 0.08);
+      }
+
+      .message-attachment-image span {
+        font-size: 11px;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+
+      .composer {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 28px;
+        border: 1px solid rgba(28, 40, 34, 0.08);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 252, 247, 0.9) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+      }
+
+      .composer textarea {
+        min-height: 126px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .composer textarea:focus {
+        transform: none;
+      }
+
+      .composer-attachments {
+        display: none;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .composer-attachments.has-items {
+        display: grid;
+      }
+
+      .composer-attachment {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 18px;
+        border: 1px solid rgba(28, 40, 34, 0.08);
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 10px 24px rgba(35, 46, 40, 0.08);
+      }
+
+      .composer-attachment img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid rgba(28, 40, 34, 0.08);
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .composer-attachment strong {
+        font-size: 12px;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+
+      .composer-attachment .mini {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .composer-attachment button {
+        align-self: flex-start;
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 10px;
+        cursor: pointer;
+        color: var(--danger);
+        background: var(--danger-soft);
+      }
+
+      .composer-foot {
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hint {
+        max-width: 78ch;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .composer-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .composer-tools {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .composer-note {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes blink {
+        0%, 80%, 100% {
+          opacity: 0.24;
+          transform: translateY(0);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-1px);
+        }
+      }
+
+      @keyframes shimmer {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(130%);
+        }
+      }
+
+      @media (max-width: 1120px) {
+        body {
+          overflow: auto;
+        }
+
+        .app {
+          width: min(100%, calc(100% - 24px));
+          margin: 12px auto;
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        .hero-stats {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-stats .stat:last-child {
+          grid-column: auto;
+        }
+
+        .sidebar,
+        .main {
+          min-height: auto;
+        }
+
+        .chat {
+          max-height: 60vh;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .status-card {
+          width: 100%;
+        }
+
+        .message {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="shell sidebar">
+        <section class="hero">
+          <div class="badge-row">
+            <div class="badge">Local Coding Agent</div>
+            <div class="hero-tag">Workspace UI</div>
+          </div>
+          <h1>Command Room</h1>
+          <p>在一个更清晰、更有层次感的工作台里管理会话、选择项目上下文，并把关键文件连同问题一起交给 Agent。</p>
+          <div class="hero-stats">
+            <div class="stat">
+              <strong>Multi-Chat</strong>
+              <span>多会话切换</span>
+            </div>
+            <div class="stat">
+              <strong>File-Aware</strong>
+              <span>文件上下文注入</span>
+            </div>
+            <div class="stat">
+              <strong>Workspace</strong>
+              <span>绑定真实项目</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h3 class="section-title">Conversations</h3>
+            <button class="btn btn-primary" id="newConversation">新建对话</button>
+          </div>
+          <div class="conversation-list" id="conversationList"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h3 class="section-title">Workspace & Files</h3>
+            <span class="helper" id="selectionSummary">未选择文件</span>
+          </div>
+
+          <div class="field">
+            <label for="workspace">目标项目目录</label>
+            <input id="workspace" placeholder="例如 D:\project\PC\flutter_pad" />
+          </div>
+
+          <div class="action-grid">
+            <button class="btn btn-secondary" id="pickFilesButton">选择文件</button>
+            <button class="btn btn-accent" id="pickFolderButton">选择文件夹</button>
+          </div>
+
+          <div class="selected-files" id="selectedFiles"></div>
+          <button class="btn btn-ghost" id="clearSelection">清空已选文件</button>
+
+          <input id="pickFilesInput" type="file" multiple hidden />
+          <input id="pickFolderInput" type="file" webkitdirectory multiple hidden />
+          <input id="pickImagesInput" type="file" accept="image/*" multiple hidden />
+        </section>
+      </aside>
+
+      <main class="shell main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <h2>Agent Dialogue</h2>
+            <p>面向代码分析、结构梳理与工程操作的本地交互面板。</p>
+          </div>
+          <div class="status-card">
+            <span class="status-label">Runtime Status</span>
+            <span class="status" id="status">等待输入</span>
+          </div>
+        </header>
+
+        <section class="chat-frame">
+          <div class="chat" id="chat"></div>
+        </section>
+
+        <section class="composer">
+          <div class="composer-toolbar">
+            <div class="composer-tools">
+              <button class="btn btn-secondary" id="insertImageButton">粘贴 / 上传图片</button>
+            </div>
+            <div class="composer-note">支持直接将截图粘贴到输入框</div>
+          </div>
+          <div class="composer-attachments" id="composerAttachments"></div>
+          <textarea id="composerInput" placeholder="例如：请先查看我选中的 Flutter 入口文件，再说明路由结构、状态管理和模块拆分方式。"></textarea>
+          <div class="composer-foot">
+            <div class="hint">发送时会附带当前对话历史；如果你已经选择文件或文件夹，页面会把这些文件内容一起传给 Agent 作为上下文。</div>
+            <button class="btn btn-primary" id="sendComposer">发送</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const chatEl = document.getElementById("chat");
+      const statusEl = document.getElementById("status");
+      const workspaceEl = document.getElementById("workspace");
+      const composerEl = document.getElementById("composerInput");
+      const composerAttachmentsEl = document.getElementById("composerAttachments");
+      const conversationListEl = document.getElementById("conversationList");
+      const selectedFilesEl = document.getElementById("selectedFiles");
+      const selectionSummaryEl = document.getElementById("selectionSummary");
+
+      const state = { conversations: [], currentConversationId: null, selectedFiles: [], composerAttachments: [] };
+
+      function formatTime(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("zh-CN", { hour12: false });
+      }
+
+      function dedupeAttachments(files) {
+        const map = new Map();
+        files.forEach((file, index) => {
+          const key = `${file.kind || "text"}::${file.path || file.name || `item-${index}`}`;
+          map.set(key, file);
+        });
+        return Array.from(map.values());
+      }
+
+      function attachmentLabel(file, fallback = "未命名文件") {
+        return file.path || file.name || fallback;
+      }
+
+      function normalizeMessageAttachments(attachments) {
+        if (!Array.isArray(attachments)) return [];
+        return attachments
+          .map((item) => {
+            if (typeof item === "string") return { kind: "text", path: item, name: item };
+            if (!item || typeof item !== "object") return null;
+            return {
+              kind: item.kind === "image" ? "image" : "text",
+              path: item.path || item.name || "未命名文件",
+              name: item.name || item.path || "未命名文件",
+              data_url: item.data_url,
+              mime_type: item.mime_type
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function currentConversation() {
+        return state.conversations.find((item) => item.id === state.currentConversationId) || null;
+      }
+
+      function renderSelectedFiles() {
+        selectedFilesEl.innerHTML = "";
+        if (!state.selectedFiles.length) {
+          selectionSummaryEl.textContent = "未选择文件";
+          const empty = document.createElement("div");
+          empty.className = "muted";
+          empty.textContent = "这里保留项目文件和文件夹上下文。粘贴到输入框的图片会显示在右侧输入区上方。";
+          selectedFilesEl.appendChild(empty);
+          return;
+        }
+        selectionSummaryEl.textContent = `已选择 ${state.selectedFiles.length} 个文件`;
+        state.selectedFiles.forEach((file, index) => {
+          const item = document.createElement("div");
+          item.className = "file-pill";
+          const main = document.createElement("div");
+          main.className = "file-pill-main";
+
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+          const kind = document.createElement("span");
+          kind.className = "file-kind";
+          kind.textContent = "Text context";
+          const label = document.createElement("span");
+          label.textContent = attachmentLabel(file, `file-${index + 1}`);
+          meta.append(kind, label);
+          main.appendChild(meta);
+
+          const remove = document.createElement("button");
+          remove.textContent = "移除";
+          remove.addEventListener("click", () => {
+            state.selectedFiles.splice(index, 1);
+            renderSelectedFiles();
+          });
+          item.append(main, remove);
+          selectedFilesEl.appendChild(item);
+        });
+      }
+
+      function renderComposerAttachments() {
+        composerAttachmentsEl.innerHTML = "";
+        const attachments = state.composerAttachments || [];
+        composerAttachmentsEl.classList.toggle("has-items", attachments.length > 0);
+        attachments.forEach((file, index) => {
+          const card = document.createElement("div");
+          card.className = "composer-attachment";
+
+          if (file.data_url) {
+            const image = document.createElement("img");
+            image.src = file.data_url;
+            image.alt = file.name || `image-${index + 1}`;
+            card.appendChild(image);
+          }
+
+          const title = document.createElement("strong");
+          title.textContent = attachmentLabel(file, `clipboard-image-${index + 1}`);
+          const meta = document.createElement("div");
+          meta.className = "mini";
+          meta.textContent = "本条消息会携带这张图片";
+          const remove = document.createElement("button");
+          remove.textContent = "移除";
+          remove.addEventListener("click", () => {
+            state.composerAttachments.splice(index, 1);
+            renderComposerAttachments();
+          });
+
+          card.append(title, meta, remove);
+          composerAttachmentsEl.append(card);
+        });
+      }
+
+      function messageNode(message) {
+        const item = document.createElement("div");
+        item.className = `message ${message.role || "assistant"}`;
+        const body = document.createElement("div");
+        body.textContent = message.content || "";
+        item.appendChild(body);
+
+        const attachments = normalizeMessageAttachments(message.attachments);
+        const imageAttachments = attachments.filter((attachment) => attachment.kind === "image" && attachment.data_url);
+        if (imageAttachments.length) {
+          const previewWrap = document.createElement("div");
+          previewWrap.className = "message-attachments";
+          imageAttachments.forEach((attachment, index) => {
+            const block = document.createElement("div");
+            block.className = "message-attachment-image";
+            const image = document.createElement("img");
+            image.src = attachment.data_url;
+            image.alt = attachment.name || `image-${index + 1}`;
+            const label = document.createElement("span");
+            label.textContent = attachmentLabel(attachment, `image-${index + 1}`);
+            block.append(image, label);
+            previewWrap.appendChild(block);
+          });
+          item.appendChild(previewWrap);
+        }
+
+        if (attachments.length) {
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          attachments.forEach((attachment) => {
+            const chip = document.createElement("span");
+            chip.textContent = attachment.kind === "image" ? `图片: ${attachmentLabel(attachment)}` : attachmentLabel(attachment);
+            meta.appendChild(chip);
+          });
+          item.appendChild(meta);
+        }
+        return item;
+      }
+
+      function renderConversation(conversation) {
+        chatEl.innerHTML = "";
+        const messages = conversation && Array.isArray(conversation.messages) ? conversation.messages : [];
+        if (!messages.length) {
+          chatEl.appendChild(messageNode({ role: "assistant", content: "新对话已经就绪。你可以先输入问题，或先在左侧选择关键文件后再提问。" }));
+          return;
+        }
+        messages.forEach((message) => chatEl.appendChild(messageNode(message)));
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function renderConversationList() {
+        conversationListEl.innerHTML = "";
+        if (!state.conversations.length) {
+          const empty = document.createElement("div");
+          empty.className = "muted";
+          empty.textContent = "还没有对话，点击“新建对话”开始。";
+          conversationListEl.appendChild(empty);
+          return;
+        }
+        state.conversations.forEach((conversation) => {
+          const button = document.createElement("button");
+          button.className = "conversation-item";
+          if (conversation.id === state.currentConversationId) button.classList.add("active");
+          button.innerHTML = `<strong>${conversation.title || "新对话"}</strong><span>${conversation.last_preview || conversation.workspace || "暂无消息"}</span><span>${formatTime(conversation.updated_at || conversation.created_at)}</span>`;
+          button.addEventListener("click", () => loadConversation(conversation.id));
+          conversationListEl.appendChild(button);
+        });
+      }
+
+      async function api(url, options) {
+        const response = await fetch(url, options);
+        const raw = await response.text();
+        let data;
+        try {
+          data = JSON.parse(raw);
+        } catch (error) {
+          const preview = raw.trim().slice(0, 200) || "empty response";
+          throw new Error(`接口没有返回 JSON。状态码 ${response.status}，响应片段：${preview}`);
+        }
+        if (!response.ok || !data.ok) throw new Error(data.error || `请求失败，状态码 ${response.status}`);
+        return data;
+      }
+
+      async function refreshConversationList(selectId = null) {
+        const data = await api("/api/conversations");
+        state.conversations = data.conversations || [];
+        if (selectId) state.currentConversationId = selectId;
+        if (!state.currentConversationId && state.conversations.length) state.currentConversationId = state.conversations[0].id;
+        renderConversationList();
+      }
+
+      async function loadConversation(id) {
+        const data = await api(`/api/conversations/${id}`);
+        const conversation = data.conversation;
+        const index = state.conversations.findIndex((item) => item.id === id);
+        if (index >= 0) state.conversations[index] = { ...state.conversations[index], ...conversation };
+        else state.conversations.unshift(conversation);
+        state.currentConversationId = id;
+        if (conversation.workspace) workspaceEl.value = conversation.workspace;
+        renderConversationList();
+        renderConversation(conversation);
+      }
+
+      async function createConversation() {
+        const data = await api("/api/conversations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ workspace: workspaceEl.value.trim() })
+        });
+        await refreshConversationList(data.conversation.id);
+        await loadConversation(data.conversation.id);
+        statusEl.textContent = "新对话已创建";
+      }
+
+      function readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error || new Error("图片读取失败"));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function inferImageName(file, prefix = "clipboard-image") {
+        const rawName = (file && typeof file.name === "string" ? file.name.trim() : "") || "";
+        if (rawName) return rawName;
+        const mime = (file && typeof file.type === "string" ? file.type : "") || "image/png";
+        const ext = mime.includes("/") ? mime.split("/")[1] : "png";
+        return `${prefix}-${Date.now()}.${ext}`;
+      }
+
+      async function readAttachment(file, pathOverride) {
+        const inferredName = inferImageName(file);
+        const path = pathOverride || file.webkitRelativePath || file.name || inferredName;
+        if ((file.type || "").startsWith("image/")) {
+          return {
+            kind: "image",
+            name: file.name || inferredName,
+            path,
+            mime_type: file.type,
+            data_url: await readFileAsDataURL(file)
+          };
+        }
+        return {
+          kind: "text",
+          name: file.name || path,
+          path,
+          content: await file.text()
+        };
+      }
+
+      async function addContextFiles(fileList, fromFolder) {
+        const files = Array.from(fileList || []).slice(0, 30);
+        if (!files.length) return;
+        const attachments = [];
+        for (const file of files) {
+          const relativePath = fromFolder ? (file.webkitRelativePath || file.name) : file.name;
+          attachments.push(await readAttachment(file, relativePath));
+        }
+        state.selectedFiles = dedupeAttachments([...state.selectedFiles, ...attachments.filter((item) => item.kind !== "image")]);
+        if (fromFolder && files[0] && files[0].webkitRelativePath && !workspaceEl.value.trim()) {
+          workspaceEl.value = files[0].webkitRelativePath.split("/")[0];
+        }
+        renderSelectedFiles();
+      }
+
+      async function addComposerImages(fileList, sourceLabel = "clipboard-image") {
+        const files = Array.from(fileList || []).slice(0, 10);
+        if (!files.length) return;
+        const attachments = [];
+        for (let index = 0; index < files.length; index += 1) {
+          const file = files[index];
+          const ext = ((file.type || "image/png").split("/")[1] || "png");
+          const generatedName = `${sourceLabel}-${Date.now()}-${index + 1}.${ext}`;
+          attachments.push(await readAttachment(file, file.name || generatedName));
+        }
+        state.composerAttachments = dedupeAttachments([...state.composerAttachments, ...attachments]);
+        renderComposerAttachments();
+      }
+
+      async function pickViaFS(mode) {
+        if (mode === "files" && window.showOpenFilePicker) {
+          const handles = await window.showOpenFilePicker({ multiple: true });
+          const attachments = [];
+          for (const handle of handles) attachments.push(await readAttachment(await handle.getFile(), handle.name));
+          state.selectedFiles = dedupeAttachments([...state.selectedFiles, ...attachments.filter((item) => item.kind !== "image")]);
+          renderSelectedFiles();
+          return true;
+        }
+        if (mode === "folder" && window.showDirectoryPicker) {
+          const root = await window.showDirectoryPicker();
+          const attachments = [];
+          async function walk(handle, prefix = "") {
+            for await (const entry of handle.values()) {
+              const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+              if (entry.kind === "file") attachments.push(await readAttachment(await entry.getFile(), `${root.name}/${rel}`));
+              else await walk(entry, rel);
+            }
+          }
+          await walk(root, "");
+          state.selectedFiles = dedupeAttachments([...state.selectedFiles, ...attachments.filter((item) => item.kind !== "image").slice(0, 30)]);
+          if (!workspaceEl.value.trim()) workspaceEl.value = root.name;
+          renderSelectedFiles();
+          return true;
+        }
+        return false;
+      }
+
+      function scrollChatToBottom() {
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function createStreamingAssistantMessage() {
+        const item = document.createElement("div");
+        item.className = "message assistant streaming";
+
+        const body = document.createElement("div");
+        body.textContent = "";
+
+        const status = document.createElement("div");
+        status.className = "stream-status";
+
+        const statusText = document.createElement("span");
+        statusText.textContent = "Agent 正在准备回答";
+
+        const dots = document.createElement("span");
+        dots.className = "stream-dots";
+        dots.innerHTML = "<span></span><span></span><span></span>";
+
+        status.append(statusText, dots);
+        item.append(body, status);
+        chatEl.appendChild(item);
+        scrollChatToBottom();
+
+        return { item, body, status, statusText, answer: "" };
+      }
+
+      function setStreamingStatus(streaming, text) {
+        streaming.statusText.textContent = text || "Agent 正在处理";
+        streaming.status.classList.remove("hidden");
+        scrollChatToBottom();
+      }
+
+      function appendStreamingAnswer(streaming, delta) {
+        if (!delta) return;
+        streaming.answer += delta;
+        streaming.body.textContent = streaming.answer;
+        scrollChatToBottom();
+      }
+
+      function finishStreamingMessage(streaming) {
+        streaming.item.classList.remove("streaming");
+        streaming.status.classList.add("hidden");
+      }
+
+      async function consumeEventStream(url, payload, onEvent) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const raw = await response.text();
+          let data = null;
+          try {
+            data = JSON.parse(raw);
+          } catch (error) {
+            data = null;
+          }
+          throw new Error((data && data.error) || raw.trim() || `请求失败，状态码 ${response.status}`);
+        }
+
+        if (!response.body) {
+          throw new Error("当前浏览器不支持流式响应。");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        function processBuffer(final = false) {
+          const separator = "\n\n";
+          while (true) {
+            const index = buffer.indexOf(separator);
+            if (index < 0) break;
+            const block = buffer.slice(0, index).trim();
+            buffer = buffer.slice(index + separator.length);
+            if (!block) continue;
+            const dataLines = block
+              .split("\n")
+              .filter((line) => line.startsWith("data:"))
+              .map((line) => line.slice(5).trimStart());
+            if (!dataLines.length) continue;
+            onEvent(JSON.parse(dataLines.join("\n")));
+          }
+
+          if (final) {
+            const block = buffer.trim();
+            buffer = "";
+            if (!block) return;
+            const dataLines = block
+              .split("\n")
+              .filter((line) => line.startsWith("data:"))
+              .map((line) => line.slice(5).trimStart());
+            if (!dataLines.length) return;
+            onEvent(JSON.parse(dataLines.join("\n")));
+          }
+        }
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          processBuffer(false);
+        }
+
+        buffer += decoder.decode();
+        processBuffer(true);
+      }
+
+      async function sendTask(task) {
+        const content = task.trim();
+        if (!content) return;
+        if (!state.currentConversationId) await createConversation();
+        const outgoingAttachments = [...state.selectedFiles, ...state.composerAttachments];
+
+        const optimistic = currentConversation();
+        if (optimistic) {
+          optimistic.messages = optimistic.messages || [];
+          optimistic.messages.push({ role: "user", content, attachments: outgoingAttachments });
+          renderConversation(optimistic);
+        }
+
+        const streaming = createStreamingAssistantMessage();
+        const requestPayload = {
+          conversation_id: state.currentConversationId,
+          workspace: workspaceEl.value.trim(),
+          task: content,
+          selected_files: outgoingAttachments
+        };
+
+        statusEl.textContent = "Agent 正在处理...";
+        try {
+          let donePayload = null;
+
+          await consumeEventStream("/api/chat/stream", requestPayload, (event) => {
+            if (!event || typeof event !== "object") return;
+            if (event.type === "status") {
+              setStreamingStatus(streaming, event.message || "Agent 正在处理");
+              statusEl.textContent = event.message || "Agent 正在处理...";
+              return;
+            }
+            if (event.type === "answer_delta") {
+              appendStreamingAnswer(streaming, event.delta || "");
+              statusEl.textContent = "Agent 正在输出回答...";
+              return;
+            }
+            if (event.type === "done") {
+              donePayload = event;
+              return;
+            }
+            if (event.type === "error") {
+              throw new Error(event.error || "流式会话执行失败");
+            }
+          });
+
+          if (!donePayload || !donePayload.conversation) {
+            throw new Error("流式接口没有返回完成事件。");
+          }
+
+          const conversation = donePayload.conversation;
+          const index = state.conversations.findIndex((item) => item.id === conversation.id);
+          if (index >= 0) state.conversations[index] = { ...state.conversations[index], ...conversation };
+          else state.conversations.unshift(conversation);
+          state.currentConversationId = conversation.id;
+          composerEl.value = "";
+          state.composerAttachments = [];
+          renderComposerAttachments();
+          finishStreamingMessage(streaming);
+          renderConversationList();
+          renderConversation(conversation);
+          statusEl.textContent = `已完成 · workspace: ${donePayload.workspace}`;
+        } catch (error) {
+          if (optimistic && Array.isArray(optimistic.messages) && optimistic.messages.length) optimistic.messages.pop();
+          renderConversation(optimistic);
+          chatEl.appendChild(messageNode({ role: "error", content: String(error.message || error) }));
+          statusEl.textContent = "执行失败";
+        }
+      }
+
+      document.getElementById("newConversation").addEventListener("click", () => createConversation().catch((error) => statusEl.textContent = String(error.message || error)));
+      document.getElementById("sendComposer").addEventListener("click", () => { const value = composerEl.value; sendTask(value); });
+      document.getElementById("clearSelection").addEventListener("click", () => { state.selectedFiles = []; renderSelectedFiles(); });
+      document.getElementById("pickFilesButton").addEventListener("click", async () => { if (!(await pickViaFS("files").catch(() => false))) document.getElementById("pickFilesInput").click(); });
+      document.getElementById("pickFolderButton").addEventListener("click", async () => { if (!(await pickViaFS("folder").catch(() => false))) document.getElementById("pickFolderInput").click(); });
+      document.getElementById("insertImageButton").addEventListener("click", () => document.getElementById("pickImagesInput").click());
+      document.getElementById("pickFilesInput").addEventListener("change", async (event) => { await addContextFiles(event.target.files, false); event.target.value = ""; });
+      document.getElementById("pickFolderInput").addEventListener("change", async (event) => { await addContextFiles(event.target.files, true); event.target.value = ""; });
+      document.getElementById("pickImagesInput").addEventListener("change", async (event) => { await addComposerImages(event.target.files, "uploaded-image"); event.target.value = ""; });
+      composerEl.addEventListener("keydown", (event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); document.getElementById("sendComposer").click(); } });
+      composerEl.addEventListener("paste", async (event) => {
+        const items = Array.from(event.clipboardData?.items || []);
+        const imageFiles = items
+          .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+          .map((item) => item.getAsFile())
+          .filter(Boolean);
+        if (!imageFiles.length) return;
+        event.preventDefault();
+        await addComposerImages(imageFiles, "clipboard-image");
+        statusEl.textContent = `已加入 ${imageFiles.length} 张图片，可直接发送给 Agent`;
+      });
+
+      async function bootstrap() {
+        renderSelectedFiles();
+        renderComposerAttachments();
+        await refreshConversationList();
+        if (state.currentConversationId) await loadConversation(state.currentConversationId);
+        else await createConversation();
+      }
+
+      bootstrap().catch((error) => { statusEl.textContent = String(error.message || error); });
+    </script>
+  </body>
+</html>

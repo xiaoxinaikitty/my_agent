@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-agent"
+version = "0.1.0"
+description = "A minimal Python coding agent that can inspect and modify local code."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "EDY" }
+]
+
+[project.scripts]
+my-agent = "my_agent.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"my_agent.web" = ["static/*.html"]
